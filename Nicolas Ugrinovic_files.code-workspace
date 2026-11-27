@@ -2,7 +2,7 @@
 	"folders": [
 		{
 			"name": "webpage",
-			"path": "../.."
+			"path": ".."
 		}
 	],
 	"settings": {}
