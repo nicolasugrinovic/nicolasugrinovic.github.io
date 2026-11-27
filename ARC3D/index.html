@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ARC3D</title>
+  <style>
+    :root {
+      --max-w: 1080px;
+      --grad-from: #FF9E44;
+      --grad-to: #F47E86;
+      --grad: linear-gradient(90deg, var(--grad-from), var(--grad-to));
+      --accent: #E8673F;
+      --accent-light: #FFF1EA;
+      --text: #1a1a2e;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --bg-alt: #f8f8fa;
+      --radius: 12px;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Helvetica Neue', Helvetica, -apple-system, 'Segoe UI', Arial, sans-serif;
+      color: var(--text); background: #fff; line-height: 1.65;
+    }
+    .grad-text {
+      background: var(--grad); -webkit-background-clip: text; background-clip: text;
+      color: transparent;
+    }
+
+    .navbar {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(255,255,255,.97);
+      border-bottom: 1px solid var(--border);
+      transition: box-shadow .25s;
+    }
+    .navbar.scrolled { box-shadow: 0 2px 16px rgba(0,0,0,.06); }
+    .nav-inner {
+      max-width: var(--max-w); margin: 0 auto; padding: 12px 20px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .nav-logo { font-size: 1.15em; font-weight: 800; letter-spacing: -.02em; }
+    .nav-links { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; }
+    .nav-links a {
+      font-size: .88em; color: var(--muted); text-decoration: none;
+      padding: 5px 12px; border-radius: 6px; transition: all .15s;
+    }
+    .nav-links a:hover { color: var(--accent); background: var(--accent-light); }
+
+    .banner {
+      text-align: center;
+      padding: 72px 20px 60px;
+      background: #000; color: #eee;
+    }
+    .banner .wordmark {
+      font-size: 5.2em; font-weight: 800; line-height: 1;
+      letter-spacing: -.04em; margin-bottom: 22px;
+    }
+    .banner h1 {
+      font-size: 2em; font-weight: 400; line-height: 1.3;
+      letter-spacing: -.01em; margin: 0 auto 26px; max-width: 820px;
+    }
+
+    .container { max-width: var(--max-w); margin: 0 auto; padding: 0 20px; }
+    section { padding: 56px 0; }
+    .section-title { font-size: 1.6em; font-weight: 700; margin-bottom: 14px; text-align: center; }
+    .section-sub { color: var(--muted); margin-bottom: 24px; font-size: .95em; }
+    .alt-bg { background: var(--bg-alt); }
+
+    .figure-link { display: block; cursor: zoom-in; }
+    .figure { display: block; width: 100%; height: auto; }
+    .figure-text { margin-top: 22px; color: #374151; font-size: 1.02em; }
+    .figure-text strong { color: var(--text); }
+
+    video { border-radius: var(--radius); display: block; }
+    .video-wrap {
+      position: relative; border-radius: var(--radius); overflow: hidden;
+      box-shadow: 0 4px 20px rgba(0,0,0,.08); background: #000;
+      aspect-ratio: 16/9;
+    }
+    .video-wrap video { width: 100%; height: 100%; border-radius: var(--radius); }
+    .video-wrap.drawn canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    .caption {
+      padding: 10px 4px 0; color: var(--muted); font-size: .9em;
+      text-align: center;
+    }
+    .caption:empty { display: none; }
+
+    #teaser { padding: 40px 0; }
+    .teaser-wrap { position: relative; }
+    .teaser-placeholder {
+      position: absolute; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+      background: #ececec; color: var(--muted); font-size: 1.05em; font-weight: 500;
+      border: 2px dashed #d1d5db; border-radius: var(--radius);
+    }
+
+    .viewer { display: grid; grid-template-columns: 1fr; gap: 18px; }
+    .viewer .caption { padding-top: 0; }
+    .thumb-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 12px;
+    }
+    .thumb {
+      position: relative; cursor: pointer; border-radius: 10px;
+      overflow: hidden; aspect-ratio: 16/9;
+      border: 3px solid transparent; transition: all .15s;
+      background: #eee; padding: 0;
+    }
+    .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .thumb:hover { transform: translateY(-2px); box-shadow: 0 4px 14px rgba(0,0,0,.12); }
+    .thumb.active { border-color: var(--accent); box-shadow: 0 4px 14px rgba(232,103,63,.28); }
+    .thumb-grid.three {
+      display: flex; flex-wrap: wrap; justify-content: center;
+      max-width: 760px; width: 100%; margin: 0 auto;
+    }
+    .thumb-grid.three .thumb { width: calc((100% - 24px) / 3); }
+    .thumb-carousel { position: relative; }
+    .thumb-strip {
+      display: flex; gap: 12px; padding: 4px 0 8px;
+      overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none;
+    }
+    .thumb-strip::-webkit-scrollbar { display: none; }
+    .thumb-strip .thumb { flex: 0 0 calc((100% - 4 * 12px) / 5); scroll-snap-align: start; }
+    .thumb-carousel .cmp-arrow { width: 34px; height: 34px; font-size: .9em; margin-top: -2px; }
+    .thumb-carousel .cmp-arrow:disabled { opacity: 0; pointer-events: none; }
+
+    .tab-rows { display: grid; gap: 10px; margin-bottom: 18px; }
+    .scene-tabs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .tab-row-label { width: 104px; white-space: nowrap; color: var(--muted); font-size: .82em; font-weight: 600; }
+    .scene-tab {
+      padding: 6px 14px; border-radius: 20px;
+      border: 1.5px solid var(--border); background: #fff;
+      cursor: pointer; font-size: .88em; color: var(--text);
+      font-family: inherit; transition: all .15s;
+    }
+    .scene-tab:hover:not(.active) { border-color: var(--accent); color: var(--accent); }
+    .scene-tab.active { border-color: transparent; background: var(--grad); color: #fff; font-weight: 600; }
+
+    .cmp-arrow {
+      position: absolute; top: 50%; transform: translateY(-50%);
+      width: 40px; height: 40px; border-radius: 50%;
+      border: none; background: rgba(255,255,255,.92);
+      box-shadow: 0 2px 10px rgba(0,0,0,.12);
+      cursor: pointer; font-size: 1.05em; color: var(--text);
+      display: flex; align-items: center; justify-content: center;
+      transition: background .15s, transform .15s; z-index: 5;
+    }
+    .cmp-arrow:hover { background: #fff; transform: translateY(-50%) scale(1.05); }
+    .cmp-arrow.prev { left: -18px; }
+    .cmp-arrow.next { right: -18px; }
+
+    @media (max-width: 760px) {
+      .cmp-arrow.prev { left: 4px; }
+      .cmp-arrow.next { right: 4px; }
+      .thumb-strip .thumb { flex-basis: calc((100% - 3 * 12px) / 4); }
+    }
+
+    footer {
+      text-align: center; padding: 36px 20px; color: var(--muted);
+      font-size: .85em; border-top: 1px solid var(--border);
+    }
+
+    @media (max-width: 640px) {
+      .banner .wordmark { font-size: 3.4em; }
+      .banner h1 { font-size: 1.35em; }
+      .nav-inner { flex-direction: column; align-items: flex-start; gap: 6px; }
+      .nav-links { justify-content: flex-start; }
+      .nav-links a { font-size: .78em; padding: 4px 8px; }
+      .thumb-grid { grid-template-columns: repeat(2, 1fr); }
+      .thumb-grid.three { gap: 8px; }
+      .thumb-grid.three .thumb { width: calc((100% - 16px) / 3); }
+      .thumb-strip { gap: 8px; }
+      .thumb-strip .thumb { flex-basis: calc((100% - 2 * 8px) / 3); }
+      .tab-row-label { width: 100%; }
+      .scene-tab { padding: 5px 11px; font-size: .8em; }
+    }
+  </style>
+</head>
+<body>
+
+<nav class="navbar" id="navbar">
+  <div class="nav-inner">
+    <div class="nav-logo grad-text">ARC3D</div>
+    <div class="nav-links">
+      <a href="#results">Our Results</a>
+      <a href="#methodology">Methodology</a>
+      <a href="#sota">State-of-the-Art Methods</a>
+      <a href="#bev">Bird's-Eye View</a>
+    </div>
+  </div>
+</nav>
+
+<section class="banner">
+  <div class="wordmark grad-text">ARC3D</div>
+  <h1><span class="grad-text">A</span>gentic <span class="grad-text">R</span>econstruction of <span class="grad-text">C</span>omplete<br>and Decomposable <span class="grad-text">3D</span> Environments</h1>
+</section>
+
+<section id="teaser">
+  <div class="container">
+    <div class="video-wrap teaser-wrap">
+      <video id="teaser-video" data-clip="teaser/teaser" muted playsinline></video>
+      <div class="teaser-placeholder" id="teaser-placeholder">Teaser video</div>
+    </div>
+  </div>
+</section>
+
+<section class="alt-bg" id="results">
+  <div class="container">
+    <h2 class="section-title">Our Results</h2>
+    <div id="scene-viewer"></div>
+  </div>
+</section>
+
+<section id="methodology">
+  <div class="container">
+    <h2 class="section-title">Methodology</h2>
+    <a class="figure-link" href="images/overview.png" target="_blank" rel="noopener">
+      <img class="figure" src="images/overview.png" width="2392" height="1169"
+           alt="Method overview: (a) the toolkit's perception, asset creation and refinement tools and local models; (b) the harness: scene perception, the build, audit and fix loop over the scene's specs and recipe, and the delivery of the scene mesh and its rendered video.">
+    </a>
+    <p class="figure-text">ARC3D reconstructs outdoor driving scene from multi-view video and LiDAR as scene models that are <strong>complete</strong>, with geometry extending beyond the visible surfaces, and <strong>decomposable</strong> into separate object instances. Its key component is an <strong>agentic harness</strong> (i.e., a controller) that runs the agent in a <strong>build–audit–fix loop</strong>, using a toolkit of predefined tools.</p>
+  </div>
+</section>
+
+<section class="alt-bg" id="sota">
+  <div class="container">
+    <h2 class="section-title">Comparison with SoTA Methods</h2>
+    <p class="section-sub">Our surface normals beside those of an optimization-based method (OmniRe, StreetSurf, GS-SDF, GVKF) or a general-purpose coding agent. Pick a scene, then the method to compare with.</p>
+    <div id="sota-compare"></div>
+  </div>
+</section>
+
+<section id="bev">
+  <div class="container">
+    <h2 class="section-title">Bird's-Eye View Comparison</h2>
+    <p class="section-sub">The scene seen from above while driving: ours in RGB and as a mesh, beside the meshes of StreetSurf and OmniRe (TSDF and NKSR). Ours is complete away from the recorded cameras, where the baselines' meshes break up. Click a thumbnail to change the scene.</p>
+    <div id="bev-viewer"></div>
+  </div>
+</section>
+
+<script src="videos/versions.js"></script>
+<script src="videos/sota_layout.js"></script>
+<script>
+const FROM_DISK = location.protocol === 'file:';
+const VERSIONS = window.VIDEO_VERSIONS || {};
+const version   = f => FROM_DISK ? '' : `?v=${VERSIONS[f] || 0}`;
+const clipUrl   = f => `videos/${f}.mp4${version(f)}`;
+const posterUrl = f => `videos/posters/${f}.jpg${version(f)}`;
+const thumbUrl  = f => `videos/thumbs/${f}.jpg${version(f)}`;
+document.querySelectorAll('video[data-clip]').forEach(v => {
+  if (v.id !== 'teaser-video') v.poster = posterUrl(v.dataset.clip);
+  v.src = clipUrl(v.dataset.clip);
+});
+
+const teaserVideo = document.getElementById('teaser-video');
+const dropTeaserPlaceholder = () => document.getElementById('teaser-placeholder')?.remove();
+if (teaserVideo.readyState >= 2) dropTeaserPlaceholder();
+teaserVideo.addEventListener('loadeddata', dropTeaserPlaceholder);
+
+const ON_SCREEN = 0.5;
+const inView = new Map();
+function playVisible() {
+  let best = null, most = ON_SCREEN;
+  inView.forEach((share, v) => {
+    if (share >= most && !(v.ended && !v.loop)) { best = v; most = share; }
+  });
+  document.querySelectorAll('video').forEach(v => { if (v !== best && !v.paused) v.pause(); });
+  if (best && best.paused) best.play().catch(() => {});
+}
+const watcher = new IntersectionObserver(entries => {
+  entries.forEach(entry => inView.set(entry.target, entry.intersectionRatio));
+  playVisible();
+}, { threshold: [0, 0.25, 0.5, 0.75, 1] });
+
+const navbar = document.getElementById('navbar');
+window.addEventListener('scroll', () => {
+  navbar.classList.toggle('scrolled', window.scrollY > 80);
+});
+
+const sceneResults = Array.from({ length: 9 }, (_, i) => ({
+  file: `results/scene${i + 1}`, name: `Scene ${i + 1}`,
+  caption: "The recorded photos (Input) above our renders from the same cameras (Ours), at the scene's keyframes." }));
+
+function fitToClip(wrap, file, current) {
+  const still = new Image();
+  still.onload = () => { if (current() === file) wrap.style.aspectRatio = `${still.naturalWidth} / ${still.naturalHeight}`; };
+  still.src = posterUrl(file);
+}
+
+function makeViewer(mountId, items, { aspect, carousel } = {}) {
+  const mount = document.getElementById(mountId);
+  const thumbs = carousel ? `
+      <div class="thumb-carousel">
+        <button class="cmp-arrow prev" aria-label="Previous thumbnails">&#10094;</button>
+        <div class="thumb-strip"></div>
+        <button class="cmp-arrow next" aria-label="Next thumbnails">&#10095;</button>
+      </div>` : '<div class="thumb-grid three"></div>';
+  mount.innerHTML = `
+    <div class="viewer">
+      <div class="video-wrap"${aspect ? ` style="aspect-ratio: ${aspect}"` : ''}><video loop muted playsinline preload="none"></video></div>
+      <div class="caption"></div>
+      ${thumbs}
+    </div>`;
+  const wrap    = mount.querySelector('.video-wrap');
+  const video   = mount.querySelector('video');
+  const caption = mount.querySelector('.caption');
+  const grid    = mount.querySelector('.thumb-strip, .thumb-grid');
+  let shown = null;
+
+  function select(idx) {
+    const r = items[idx];
+    shown = r.file;
+    if (!aspect) fitToClip(wrap, r.file, () => shown);
+    video.poster = posterUrl(r.file);
+    video.src = clipUrl(r.file);
+    playVisible();
+    caption.textContent = r.caption;
+    grid.querySelectorAll('.thumb').forEach((el, i) => el.classList.toggle('active', i === idx));
+  }
+
+  items.forEach((r, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'thumb';
+    if (aspect) btn.style.aspectRatio = aspect;
+    btn.innerHTML = `
+      <img src="${thumbUrl(r.file)}" alt="${r.name}" loading="lazy">`;
+    btn.onclick = () => select(i);
+    grid.appendChild(btn);
+  });
+  if (carousel) {
+    const prev = mount.querySelector('.cmp-arrow.prev');
+    const next = mount.querySelector('.cmp-arrow.next');
+    const page = dir => grid.scrollBy({ left: dir * grid.clientWidth, behavior: 'smooth' });
+    prev.onclick = () => page(-1);
+    next.onclick = () => page(1);
+    const ends = () => {
+      prev.disabled = grid.scrollLeft <= 1;
+      next.disabled = grid.scrollLeft + grid.clientWidth >= grid.scrollWidth - 1;
+    };
+    grid.addEventListener('scroll', ends, { passive: true });
+    window.addEventListener('resize', ends);
+    ends();
+  }
+  select(0);
+}
+
+makeViewer('scene-viewer', sceneResults, { carousel: true });
+
+const bevClips = [2, 3, 1].map(n => ({ file: `bev/scene${n}`, name: `Scene ${n}`, caption: '' }));
+makeViewer('bev-viewer', bevClips, { aspect: '1246 / 400' });
+
+const SOTA_BASELINES = [
+  { key: "omnire", name: "OmniRe" }, { key: "streetsurf", name: "StreetSurf" }, { key: "gssdf", name: "GS-SDF" },
+  { key: "gvkf", name: "GVKF" }, { key: "codex", name: "Codex" }, { key: "claude", name: "Claude Code" },
+];
+const SOTA_LAYOUT = window.SOTA_LAYOUT || {};
+const sotaScenes = Array.from({ length: 9 }, (_, i) => {
+  const file = `sota/scene${i + 1}`, parts = SOTA_LAYOUT[file];
+  return { name: `Scene ${i + 1}`, file, parts, has: key => Boolean(parts && parts.rows[key]) };
+});
+
+function makeComparison(mountId, scenes, baselines) {
+  const mount = document.getElementById(mountId);
+  mount.innerHTML = `
+    <div class="tab-rows">
+      <div class="scene-tabs" data-row="scene"><span class="tab-row-label">Scene</span></div>
+      <div class="scene-tabs" data-row="baseline"><span class="tab-row-label">Compare with</span></div>
+    </div>
+    <div class="viewer">
+      <div class="video-wrap drawn"><video loop muted playsinline preload="none"></video><canvas></canvas></div>
+      <div class="caption"></div>
+    </div>`;
+  const wrap    = mount.querySelector('.video-wrap');
+  const video   = mount.querySelector('video');
+  const canvas  = mount.querySelector('canvas');
+  const pen     = canvas.getContext('2d');
+  const caption = mount.querySelector('.caption');
+  const rows    = { scene: mount.querySelector('[data-row="scene"]'), baseline: mount.querySelector('[data-row="baseline"]') };
+  let scene = 0, wanted = 0, key = null, loaded = null, still = null, dirty = true, drawnAt = -1;
+
+  function draw() {
+    const parts = scenes[scene].parts;
+    const source = video.readyState >= 2 ? video : (still && still.complete && still.naturalWidth ? still : null);
+    if (!source || !parts || !parts.rows[key]) return false;
+    const width = source.videoWidth || source.naturalWidth, height = source.videoHeight || source.naturalHeight;
+    const scale = height / parts.size[1];
+    const cuts = [parts.top, parts.rows[key], parts.bottom];
+    const total = Math.round(cuts.reduce((sum, cut) => sum + cut[1], 0) * scale);
+    if (canvas.width !== width || canvas.height !== total) { canvas.width = width; canvas.height = total; }
+    let y = 0;
+    for (const [top, h] of cuts) {
+      pen.drawImage(source, 0, top * scale, width, h * scale, 0, y, width, h * scale);
+      y += h * scale;
+    }
+    return true;
+  }
+  (function tick() {
+    if (dirty || (!video.paused && video.currentTime !== drawnAt)) {
+      if (draw()) { dirty = false; drawnAt = video.currentTime; }
+    }
+    requestAnimationFrame(tick);
+  })();
+  ['loadeddata', 'seeked'].forEach(e => video.addEventListener(e, () => { dirty = true; }));
+
+  function show() {
+    const s = scenes[scene];
+    const b = s.has(baselines[wanted].key) ? wanted : baselines.findIndex(x => s.has(x.key));
+    key = baselines[b].key;
+    if (loaded !== s.file) {
+      loaded = s.file;
+      still = new Image();
+      still.onload = () => { dirty = true; };
+      still.src = posterUrl(s.file);
+      video.src = clipUrl(s.file);
+      playVisible();
+    }
+    if (s.parts) {
+      wrap.style.aspectRatio = `${s.parts.size[0]} / ${s.parts.top[1] + s.parts.rows[key][1] + s.parts.bottom[1]}`;
+    }
+    dirty = true;
+    caption.textContent = `${s.name}: the recorded photos (Input), our surface normals (Ours) and ` +
+      `${baselines[b].name}'s, from the same cameras.`;
+    rows.scene.querySelectorAll('.scene-tab').forEach((el, i) => el.classList.toggle('active', i === scene));
+    rows.baseline.querySelectorAll('.scene-tab').forEach((el, i) => {
+      el.classList.toggle('active', i === b);
+      el.hidden = !s.has(baselines[i].key);
+    });
+  }
+
+  const tab = (row, text, pick) => {
+    const btn = document.createElement('button');
+    btn.className = 'scene-tab';
+    btn.textContent = text;
+    btn.onclick = () => { pick(); show(); };
+    rows[row].appendChild(btn);
+  };
+  scenes.forEach((s, i) => tab('scene', s.name, () => { scene = i; }));
+  baselines.forEach((b, i) => tab('baseline', b.name, () => { wanted = i; }));
+  canvas.addEventListener('contextmenu', e => e.preventDefault());
+  show();
+}
+
+makeComparison('sota-compare', sotaScenes, SOTA_BASELINES);
+
+document.querySelectorAll('video').forEach(v => {
+  v.controls = false;
+  v.disablePictureInPicture = true;
+  v.disableRemotePlayback = true;
+  v.addEventListener('contextmenu', e => e.preventDefault());
+  watcher.observe(v);
+});
+</script>
+
+</body>
+</html>
