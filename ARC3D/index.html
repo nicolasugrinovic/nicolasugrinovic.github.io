@@ -4,6 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ARC3D</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <style>
     :root {
       --max-w: 1080px;
@@ -86,7 +89,24 @@
     .figure-text { margin-bottom: 22px; color: #374151; font-size: 1.02em; }
     .figure-text strong { color: var(--text); }
 
-    .abstract-text { max-width: 900px; margin: 0 auto; text-align: center; color: #374151; font-size: 1.02em; }
+    .abstract-text { max-width: 900px; margin: 0 auto; text-align: justify; color: #374151; font-size: 1.02em; }
+
+    .bibtex { position: relative; max-width: 900px; margin: 0 auto; }
+    .bibtex pre {
+      background: #ececf0; color: var(--text); border: 1px solid #e1e1e6; border-radius: var(--radius); padding: 20px 22px;
+      overflow-x: auto; font: .86em/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    .copy-btn {
+      position: absolute; top: 10px; right: 10px; display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 12px; border-radius: 999px; font: 600 .8em/1.4 inherit; color: var(--text); cursor: pointer;
+      border: 1.5px solid transparent; background: linear-gradient(#fff, #fff) padding-box, var(--grad) border-box;
+    }
+    .copy-btn:hover { background: linear-gradient(var(--accent-light), var(--accent-light)) padding-box, var(--grad) border-box; }
+    .copy-btn svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; }
+
+    .ack-text { text-align: center; color: #374151; font-size: 1.02em; }
+    .ack-text a { color: #2563EB; text-decoration: none; }
+    .ack-text a:hover { text-decoration: underline; }
 
     video { border-radius: var(--radius); display: block; }
     .video-wrap {
@@ -187,6 +207,8 @@
       .banner .wordmark { font-size: 3.4em; }
       .banner h1 { font-size: 1.35em; }
       .banner .authors { font-size: 1em; }
+      .abstract-text { hyphens: auto; }
+      .bibtex pre { padding-top: 50px; }
       .nav-inner { flex-direction: column; align-items: flex-start; gap: 6px; }
       .nav-links { justify-content: flex-start; }
       .nav-links a { font-size: .78em; padding: 4px 8px; }
@@ -245,7 +267,7 @@
 
 <section class="alt-bg" id="results">
   <div class="container">
-    <h2 class="section-title">Our Results</h2>
+    <h2 class="section-title">Complete and decomposable scene reconstruction</h2>
     <div id="scene-viewer"></div>
   </div>
 </section>
@@ -277,6 +299,43 @@
   </div>
 </section>
 
+<section class="alt-bg" id="bibtex">
+  <div class="container">
+    <h2 class="section-title">BibTeX</h2>
+    <div class="bibtex">
+      <button class="copy-btn" type="button" aria-label="Copy the BibTeX"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg><span>Copy</span></button>
+      <pre><code id="bibtex-text">@article{ugrinovic2026arc3d,
+  title   = {{ARC3D}: Agentic Reconstruction of Complete and Decomposable {3D} Environments},
+  author  = {Ugrinovic, Nicol{\'a}s and Ma, Xiaoxuan and Shiratori, Takaaki and Kitani, Kris},
+  journal = {arXiv preprint arXiv:XXXX.XXXXX},
+  year    = {2026}
+}</code></pre>
+    </div>
+  </div>
+</section>
+
+<section id="acknowledgement">
+  <div class="container">
+    <h2 class="section-title">Acknowledgement</h2>
+    <p class="ack-text">The authors would like to thank <a href="https://bardienus.com/" target="_blank" rel="noopener">Bardienus Duisterhof</a>, <a href="https://www.hanzcuevas.com/" target="_blank" rel="noopener">Hanz Cuevas Velasquez</a>, <a href="https://y-u-a-n-l-i.github.io/" target="_blank" rel="noopener">Yuan Li</a>, and <a href="http://yehonathanlitman.github.io/" target="_blank" rel="noopener">Yehonathan Litman</a> for their insightful discussions.</p>
+  </div>
+</section>
+
+
+<script>
+document.querySelector('.copy-btn').addEventListener('click', async event => {
+  const btn = event.currentTarget, label = btn.querySelector('span');
+  const text = document.getElementById('bibtex-text').textContent;
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch (error) {
+    const area = Object.assign(document.createElement('textarea'), { value: text });
+    document.body.appendChild(area); area.select(); document.execCommand('copy'); area.remove();
+  }
+  label.textContent = 'Copied';
+  setTimeout(() => { label.textContent = 'Copy'; }, 1500);
+});
+</script>
 <script src="videos/versions.js"></script>
 <script src="videos/sota_layout.js"></script>
 <script>
