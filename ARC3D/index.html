@@ -61,6 +61,19 @@
       font-size: 2em; font-weight: 400; line-height: 1.3;
       letter-spacing: -.01em; margin: 0 auto 26px; max-width: 820px;
     }
+    .banner .authors { font-size: 1.12em; color: #f2f2f2; max-width: 900px; margin: 0 auto;
+                       display: flex; flex-wrap: wrap; justify-content: center; column-gap: 1.6em; }
+    .banner .authors a { color: #8AB4F8; text-decoration: none; border-bottom: 1px solid transparent; transition: border-color .15s; }
+    .banner .authors a:hover { border-bottom-color: #8AB4F8; }
+    .banner .affiliation { color: #9a9a9a; font-size: 1em; margin-top: 6px; }
+    .banner .links { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin-top: 26px; }
+    .banner .btn {
+      display: inline-flex; align-items: center; gap: 9px; padding: 10px 22px; border-radius: 999px;
+      font-weight: 600; font-size: 1em; text-decoration: none; color: #fff; transition: all .15s;
+      border: 2px solid transparent; background: linear-gradient(#141414, #141414) padding-box, var(--grad) border-box;
+    }
+    .banner .btn:hover { background: linear-gradient(rgba(20,20,20,.75), rgba(20,20,20,.75)) padding-box, var(--grad) border-box; }
+    .banner .btn svg { width: 20px; height: 20px; fill: currentColor; flex: none; }
 
     .container { max-width: var(--max-w); margin: 0 auto; padding: 0 20px; }
     section { padding: 56px 0; }
@@ -70,8 +83,10 @@
 
     .figure-link { display: block; cursor: zoom-in; }
     .figure { display: block; width: 100%; height: auto; }
-    .figure-text { margin-top: 22px; color: #374151; font-size: 1.02em; }
+    .figure-text { margin-bottom: 22px; color: #374151; font-size: 1.02em; }
     .figure-text strong { color: var(--text); }
+
+    .abstract-text { max-width: 900px; margin: 0 auto; text-align: center; color: #374151; font-size: 1.02em; }
 
     video { border-radius: var(--radius); display: block; }
     .video-wrap {
@@ -112,6 +127,11 @@
     .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .thumb:hover { transform: translateY(-2px); box-shadow: 0 4px 14px rgba(0,0,0,.12); }
     .thumb.active { border-color: var(--accent); box-shadow: 0 4px 14px rgba(232,103,63,.28); }
+    .thumb-label {
+      position: absolute; bottom: 0; left: 0; right: 0; text-align: left;
+      padding: 4px 8px; font-size: .75em; color: #fff; font-weight: 500;
+      background: linear-gradient(transparent, rgba(0,0,0,.7));
+    }
     .thumb-grid.three {
       display: flex; flex-wrap: wrap; justify-content: center;
       max-width: 760px; width: 100%; margin: 0 auto;
@@ -166,6 +186,7 @@
     @media (max-width: 640px) {
       .banner .wordmark { font-size: 3.4em; }
       .banner h1 { font-size: 1.35em; }
+      .banner .authors { font-size: 1em; }
       .nav-inner { flex-direction: column; align-items: flex-start; gap: 6px; }
       .nav-links { justify-content: flex-start; }
       .nav-links a { font-size: .78em; padding: 4px 8px; }
@@ -174,6 +195,7 @@
       .thumb-grid.three .thumb { width: calc((100% - 16px) / 3); }
       .thumb-strip { gap: 8px; }
       .thumb-strip .thumb { flex-basis: calc((100% - 2 * 8px) / 3); }
+      .thumb-label { font-size: .66em; padding: 2px 5px; }
       .tab-row-label { width: 100%; }
       .scene-tab { padding: 5px 11px; font-size: .8em; }
     }
@@ -185,6 +207,7 @@
   <div class="nav-inner">
     <div class="nav-logo grad-text">ARC3D</div>
     <div class="nav-links">
+      <a href="#abstract">Abstract</a>
       <a href="#results">Our Results</a>
       <a href="#methodology">Methodology</a>
       <a href="#sota">State-of-the-Art Methods</a>
@@ -196,14 +219,27 @@
 <section class="banner">
   <div class="wordmark grad-text">ARC3D</div>
   <h1><span class="grad-text">A</span>gentic <span class="grad-text">R</span>econstruction of <span class="grad-text">C</span>omplete<br>and Decomposable <span class="grad-text">3D</span> Environments</h1>
+  <div class="authors"><span><a href="https://nicolasugrinovic.github.io/" target="_blank" rel="noopener">Nicolás Ugrinovic</a></span><span><a href="https://shirleymaxx.github.io/" target="_blank" rel="noopener">Xiaoxuan Ma</a></span><span><a href="https://sites.google.com/view/takaaki-shiratori/home" target="_blank" rel="noopener">Takaaki Shiratori</a></span><span><a href="https://kriskitani.github.io/" target="_blank" rel="noopener">Kris Kitani</a></span></div>
+  <div class="affiliation">Carnegie Mellon University</div>
+  <div class="links">
+    <a class="btn" href="https://github.com/nicolasugrinovic/TODO" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.8423 0a1.0037 1.0037 0 0 0-.922.6078c-.1536.3687-.0438.6275.2938 1.1113l6.9185 8.3597-1.0223 1.1058a1.0393 1.0393 0 0 0 .003 1.4229l1.2292 1.3135-5.4391 6.4444c-.2803.299-.4538.823-.2971 1.1986a1.0253 1.0253 0 0 0 .9585.635.9133.9133 0 0 0 .6891-.3405l5.783-6.126 7.4902 8.0051a.8527.8527 0 0 0 .6835.2597.9575.9575 0 0 0 .8777-.6138c.1577-.377-.017-.7502-.306-1.1407l-7.0518-8.3418 1.0632-1.13a.9626.9626 0 0 0 .0089-1.3165L4.6336.4639s-.3733-.4535-.768-.463zm0 .272h.0166c.2179.0052.4874.2715.5644.3639l.005.006.0052.0055 10.169 10.9905a.6915.6915 0 0 1-.0072.945l-1.0666 1.133-1.4982-1.7724-8.5994-10.39c-.3286-.472-.352-.6183-.2592-.841a.7307.7307 0 0 1 .6704-.4401Zm14.341 1.5701a.877.877 0 0 0-.6554.2418l-5.6962 6.1584 1.6944 1.8319 5.3089-6.5138c.3251-.4335.479-.6603.3247-1.0292a1.1205 1.1205 0 0 0-.9763-.689zm-7.6557 12.2823 1.3186 1.4135-5.7864 6.1295a.6494.6494 0 0 1-.4959.26.7516.7516 0 0 1-.706-.4669c-.1119-.2682.0359-.6864.2442-.9083l.0051-.0055.0047-.0055z"/></svg><span>arXiv</span></a>
+    <a class="btn" href="https://github.com/nicolasugrinovic/ARC3D" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg><span>Code</span></a>
+  </div>
 </section>
 
-<section id="teaser">
+<section class="alt-bg" id="teaser">
   <div class="container">
     <div class="video-wrap teaser-wrap">
-      <video id="teaser-video" data-clip="teaser/teaser" muted playsinline></video>
+      <video id="teaser-video" data-clip="teaser/teaser" loop muted playsinline></video>
       <div class="teaser-placeholder" id="teaser-placeholder">Teaser video</div>
     </div>
+  </div>
+</section>
+
+<section id="abstract">
+  <div class="container">
+    <h2 class="section-title">Abstract</h2>
+    <p class="abstract-text">Reconstructing an outdoor driving scene requires assembling partially observed buildings, vehicles, and street objects into a coherent 3D world. We propose ARC3D, in which an LLM agent reconstructs such scenes from multi-view video and LiDAR as scene models that are complete, with geometry extending beyond the visible surfaces, and decomposable into separate object instances. Our key contribution is an agentic harness (i.e., a controller) that runs an LLM agent in a build&ndash;audit&ndash;fix loop, using a toolkit of predefined tools and a parametric scene representation, in which each object is described by a specification: a short list of values that determine its shape and placement. To build the scene, the agent measures each object with these tools (e.g., a vehicle's height from LiDAR) and writes the values into its specification, which a deterministic builder converts into a separate mesh. Because each mesh is generated in full from these values rather than fitted to the visible surfaces, it includes unobserved parts (e.g., building's roof and rear). The scene is then audited by explicit checks that detect physical errors, such as floating vehicles, and mismatches with the input frames. Finally, the agent fixes the failing objects by adjusting their specifications, and the loop repeats until all checks are passed or an iteration budget is exhausted. This results in scene models that are complete and decomposable. To evaluate completeness despite the lack of complete geometric ground truth, we augment nuScenes and KITTI-360 with building layouts from open map data. Experiments on these datasets and SS3DM show that our method recovers more complete geometry than existing reconstruction methods and, compared to a general-purpose coding agent, places objects more plausibly and aligns better with the input frames.</p>
   </div>
 </section>
 
@@ -217,11 +253,11 @@
 <section id="methodology">
   <div class="container">
     <h2 class="section-title">Methodology</h2>
+    <p class="figure-text">ARC3D reconstructs outdoor driving scene from multi-view video and LiDAR as scene models that are <strong>complete</strong>, with geometry extending beyond the visible surfaces, and <strong>decomposable</strong> into separate object instances. Its key component is an <strong>agentic harness</strong> (i.e., a controller) that runs the agent in a <strong>build–audit–fix loop</strong>, using a toolkit of predefined tools.</p>
     <a class="figure-link" href="images/overview.png" target="_blank" rel="noopener">
       <img class="figure" src="images/overview.png" width="2392" height="1169"
            alt="Method overview: (a) the toolkit's perception, asset creation and refinement tools and local models; (b) the harness: scene perception, the build, audit and fix loop over the scene's specs and recipe, and the delivery of the scene mesh and its rendered video.">
     </a>
-    <p class="figure-text">ARC3D reconstructs outdoor driving scene from multi-view video and LiDAR as scene models that are <strong>complete</strong>, with geometry extending beyond the visible surfaces, and <strong>decomposable</strong> into separate object instances. Its key component is an <strong>agentic harness</strong> (i.e., a controller) that runs the agent in a <strong>build–audit–fix loop</strong>, using a toolkit of predefined tools.</p>
   </div>
 </section>
 
@@ -265,7 +301,7 @@ const inView = new Map();
 function playVisible() {
   let best = null, most = ON_SCREEN;
   inView.forEach((share, v) => {
-    if (share >= most && !(v.ended && !v.loop)) { best = v; most = share; }
+    if (share >= most) { best = v; most = share; }
   });
   document.querySelectorAll('video').forEach(v => { if (v !== best && !v.paused) v.pause(); });
   if (best && best.paused) best.play().catch(() => {});
@@ -280,8 +316,9 @@ window.addEventListener('scroll', () => {
   navbar.classList.toggle('scrolled', window.scrollY > 80);
 });
 
+const DATASETS = ['nuScenes', 'nuScenes', 'nuScenes', 'KITTI-360', 'KITTI-360', 'KITTI-360', 'SS3DM', 'SS3DM', 'SS3DM'];
 const sceneResults = Array.from({ length: 9 }, (_, i) => ({
-  file: `results/scene${i + 1}`, name: `Scene ${i + 1}`,
+  file: `results/scene${i + 1}`, name: `Scene ${i + 1}`, dataset: DATASETS[i],
   caption: "The recorded photos (Input) above our renders from the same cameras (Ours), at the scene's keyframes." }));
 
 function fitToClip(wrap, file, current) {
@@ -326,7 +363,8 @@ function makeViewer(mountId, items, { aspect, carousel } = {}) {
     btn.className = 'thumb';
     if (aspect) btn.style.aspectRatio = aspect;
     btn.innerHTML = `
-      <img src="${thumbUrl(r.file)}" alt="${r.name}" loading="lazy">`;
+      <img src="${thumbUrl(r.file)}" alt="${r.name}" loading="lazy">
+      <div class="thumb-label">${r.dataset}</div>`;
     btn.onclick = () => select(i);
     grid.appendChild(btn);
   });
@@ -349,7 +387,7 @@ function makeViewer(mountId, items, { aspect, carousel } = {}) {
 
 makeViewer('scene-viewer', sceneResults, { carousel: true });
 
-const bevClips = [2, 3, 1].map(n => ({ file: `bev/scene${n}`, name: `Scene ${n}`, caption: '' }));
+const bevClips = [2, 3, 1].map(n => ({ file: `bev/scene${n}`, name: `Scene ${n}`, dataset: DATASETS[n - 1], caption: '' }));
 makeViewer('bev-viewer', bevClips, { aspect: '1246 / 400' });
 
 const SOTA_BASELINES = [
